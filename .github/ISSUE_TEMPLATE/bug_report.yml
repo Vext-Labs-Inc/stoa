@@ -1,0 +1,45 @@
+name: Bug report
+description: Report a bug in the spec, runtime, SDK, registry, identity, bus, conformance suite, or adapter
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Which module
+      options:
+        - "spec/ — the standard"
+        - "edge/ — runtime"
+        - "graph/ — registry"
+        - "identity/ — DIDs/JWTs"
+        - "bus/ — state delta"
+        - "sdk/ — TS client"
+        - "conformance/ — test suite"
+        - "adapters/ — vendor adapters"
+        - "Cross-module / general"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the bug. Concrete and reproducible.
+      placeholder: "When I call X with Y, the runtime returns Z. I expected W."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      placeholder: "1. Clone repo at <commit>\n2. cd sdk && npm install\n3. Run `npx tsx examples/quickstart.ts`\n4. Observe error..."
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Node v20.10.0, macOS 14.5, package version <X>"
+  - type: textarea
+    id: receipts
+    attributes:
+      label: Relevant receipts / logs (redact secrets)

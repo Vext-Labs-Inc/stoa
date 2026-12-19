@@ -1,0 +1,24 @@
+name: Spec question or clarification
+description: A specific question about how the Stoa specification works
+title: "[spec-q] "
+labels: ["spec", "question"]
+body:
+  - type: input
+    id: section
+    attributes:
+      label: Spec section
+      placeholder: "spec/STOA.md §5.2 / spec/SPEC.md §3.4 / spec/rfcs/RFC-0001 §6"
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Be specific. Quote the spec text you find ambiguous or under-specified.
+    validations:
+      required: true
+  - type: textarea
+    id: usecase
+    attributes:
+      label: What you're trying to do
+      description: A concrete scenario where this question matters.

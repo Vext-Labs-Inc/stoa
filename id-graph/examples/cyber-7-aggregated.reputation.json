@@ -1,0 +1,74 @@
+{
+  "_comment": "Sample output of aggregateReputation('did:stoa:agent:cyber-7') after migration from Vext Hive to OpenAI Apps.",
+  "_note": "This represents the agent's portable reputation immediately after migration. The Vext Hive records are discounted at 0.9; OpenAI Apps records start fresh.",
+
+  "agent_did": "did:stoa:agent:cyber-7",
+  "aggregated_at": "2026-05-10T13:00:00Z",
+
+  "weighted_scores": {
+    "*": 0.994,
+    "cyber.*": 0.997,
+    "recon.*": 0.995,
+    "web.*": 0.991
+  },
+
+  "_weighted_scores_explanation": {
+    "*": "Global score: 18,000 actions from Vext Hive at 0.994 lifetime rate, discounted 0.9 = 16,200 effective actions. OpenAI Apps has 0 actions yet. Weighted result: 0.994.",
+    "cyber.*": "Cyber-specific records from Vext Hive (12,400 of 18,000 actions were cyber). Discounted at 0.9. OpenAI Apps cyber: 0 so far.",
+    "recon.*": "Recon-specific records (3,200 actions). Same discount applied.",
+    "web.*": "Web security records (2,400 actions). Same discount applied."
+  },
+
+  "effective_action_count": 16200,
+
+  "_effective_action_count_explanation": "18,000 raw actions from Vext Hive × 0.9 discount_factor = 16,200 effective actions at OpenAI Apps. This is what OpenAI Apps treats as the agent's 'starting' action count. As cyber-7 accrues new actions at OpenAI Apps (discount_factor=1.0), effective_action_count will grow.",
+
+  "per_hive": [
+    {
+      "hive_did": "did:web:apps.openai.com",
+      "records": [],
+      "discount_factor": 1.0,
+      "is_current": true,
+      "_note": "Fresh start at OpenAI Apps. Records will accumulate here."
+    },
+    {
+      "hive_did": "did:web:hive.vext.ai",
+      "records": [
+        {
+          "agent_did": "did:stoa:agent:cyber-7",
+          "cap_class": "*",
+          "actions_count": 18000,
+          "disputed": 42,
+          "refunded": 3,
+          "success_rate_24h": 0.998,
+          "success_rate_30d": 0.996,
+          "success_rate_lifetime": 0.994,
+          "tier": "tier-3",
+          "recorded_by_hive": "did:web:hive.vext.ai",
+          "as_of": "2026-05-09T23:59:00Z",
+          "sig": "stoa-id-graph-v0-sig.eyJhZ2VudF9kaWQiOiJkaWQ6c3RvYTphZ2VudDpjeWJlci03In0"
+        },
+        {
+          "agent_did": "did:stoa:agent:cyber-7",
+          "cap_class": "cyber.*",
+          "actions_count": 12400,
+          "disputed": 18,
+          "refunded": 1,
+          "success_rate_24h": 0.999,
+          "success_rate_30d": 0.998,
+          "success_rate_lifetime": 0.997,
+          "tier": "tier-3",
+          "recorded_by_hive": "did:web:hive.vext.ai",
+          "as_of": "2026-05-09T23:59:00Z",
+          "sig": "stoa-id-graph-v0-sig.eyJhZ2VudF9kaWQiOiJkaWQ6c3RvYTphZ2VudDpjeWJlci03IiwiY2FwX2NsYXNzIjoiY3liZXIuKiJ9"
+        }
+      ],
+      "discount_factor": 0.9,
+      "is_current": false
+    }
+  ],
+
+  "overall_tier": "tier-3",
+
+  "_overall_tier_explanation": "Derived from weighted_scores['*'] = 0.994. Per the Stoa tier schedule: >= 0.99 = tier-3. cyber-7 retains its tier-3 rating at OpenAI Apps from day one, at 90% credit."
+}

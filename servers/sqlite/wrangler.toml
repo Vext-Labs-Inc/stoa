@@ -1,0 +1,15 @@
+name = "stoa-server-sqlite"
+main = "src/index.ts"
+compatibility_date = "2024-05-29"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+STOA_VERSION = "1"
+RUNTIME_VERSION = "0.1.0"
+VENDOR_DID = "did:web:stoa-sqlite.vext.ai"
+# STOA_SQLITE_DB = "/path/to/database.db"  # set in .dev.vars or Wrangler secret
+# RECEIPT_PRIVATE_KEY_JWK = ""              # set in .dev.vars or Wrangler secret
+# RECEIPT_PUBLIC_KEY_JWK  = ""              # set in .dev.vars or Wrangler secret
+
+[dev]
+port = 8790

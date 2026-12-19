@@ -1,0 +1,32 @@
+{
+  "name": "@stoa/adapters",
+  "version": "0.1.0",
+  "description": "Vext-attested reference adapters for top SaaS vendors — generated from OpenAPI specs or hand-curated for vendors without one.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "stoa-adapters": "./bin/stoa-adapters.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "generate": "tsx bin/stoa-adapters.ts generate",
+    "list": "tsx bin/stoa-adapters.ts list",
+    "validate": "tsx bin/stoa-adapters.ts validate",
+    "publish-to-graph": "tsx bin/stoa-adapters.ts publish-to-graph"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "js-yaml": "^4.1.0",
+    "openapi-types": "^12.1.3",
+    "undici": "^6.18.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.12.12",
+    "tsx": "^4.11.0",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  }
+}

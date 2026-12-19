@@ -1,0 +1,18 @@
+# Stoa is fully open source — CC-BY-4.0 spec + Apache-2.0 code. Vext Labs
+# does not monetize Stoa; we sell Theron + AE OS + Hive on top of the
+# open substrate. See spec/ECONOMICS.md for the Linux/Red Hat math.
+#
+# We don't run a sponsorship campaign for Stoa itself — there is no
+# private donor pool to maintain a free public good. If you want to
+# support the work, the right paths are:
+#
+#   1. Adopt the standard (publish a Stoa contract from your SaaS).
+#   2. Run a Stoa-conformant runtime (the foundation registry hosts free).
+#   3. Contribute via PR / RFC.
+#   4. If you want to support Vext Labs commercially, license Theron or
+#      run on AE OS — both at https://tryvext.com.
+#
+# This file is intentionally minimal. The custom field below points to
+# Vext's commercial site (the value-layer products), not to Stoa itself.
+
+custom: ["https://tryvext.com"]

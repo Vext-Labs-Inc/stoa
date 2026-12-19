@@ -1,0 +1,32 @@
+{
+  "_comment": "Sample MigrationAttestation for agent cyber-7 moving from Vext Hive to OpenAI Apps.",
+  "_note": "Signatures are mock values (stoa-id-graph-v0-sig.*). Production signatures are ES256 JWS from each hive's DID key.",
+
+  "agent_did": "did:stoa:agent:cyber-7",
+  "from_hive": "did:web:hive.vext.ai",
+  "to_hive": "did:web:apps.openai.com",
+  "effective_at": "2026-05-10T12:00:00Z",
+
+  "prior_reputation_snapshot": {
+    "agent_did": "did:stoa:agent:cyber-7",
+    "cap_class": "*",
+    "actions_count": 18000,
+    "disputed": 42,
+    "refunded": 3,
+    "success_rate_24h": 0.998,
+    "success_rate_30d": 0.996,
+    "success_rate_lifetime": 0.994,
+    "tier": "tier-3",
+    "recorded_by_hive": "did:web:hive.vext.ai",
+    "as_of": "2026-05-09T23:59:00Z",
+    "sig": "stoa-id-graph-v0-sig.eyJhZ2VudF9kaWQiOiJkaWQ6c3RvYTphZ2VudDpjeWJlci03IiwiY2FwX2NsYXNzIjoiKiIsImFjdGlvbnNfY291bnQiOjE4MDAwfQ"
+  },
+
+  "accepted_by_to_hive": "stoa-id-graph-v0-sig.eyJhZ2VudF9kaWQiOiJkaWQ6c3RvYTphZ2VudDpjeWJlci03IiwiZnJvbV9oaXZlIjoiZGlkOndlYjpoaXZlLnZleHQuYWkiLCJ0b19oaXZlIjoiZGlkOndlYjphcHBzLm9wZW5haS5jb20iLCJlZmZlY3RpdmVfYXQiOiIyMDI2LTA1LTEwVDEyOjAwOjAwWiJ9",
+
+  "prior_actions_inherited": true,
+
+  "discount_factor": 0.9,
+
+  "_discount_explanation": "Co-signed by both from_hive (did:web:hive.vext.ai) and to_hive (did:web:apps.openai.com). Standard 90% credit for prior reputation. 18,000 lifetime actions at Vext Hive are treated as 16,200 equivalent actions at OpenAI Apps."
+}

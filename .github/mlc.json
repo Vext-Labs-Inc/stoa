@@ -1,0 +1,15 @@
+{
+  "ignorePatterns": [
+    { "pattern": "^https?://localhost" },
+    { "pattern": "^https?://127\\.0\\.0\\.1" },
+    { "pattern": "^https?://example\\.com" },
+    { "pattern": "^https?://api\\.example\\.com" },
+    { "pattern": "^https?://stoa\\.tryvext\\.com" },
+    { "pattern": "^https?://caps\\.stoa\\.foundation" },
+    { "pattern": "^urn:" },
+    { "pattern": "mailto:" }
+  ],
+  "timeout": "10s",
+  "retryOn429": true,
+  "fallbackRetryDelay": "10s"
+}

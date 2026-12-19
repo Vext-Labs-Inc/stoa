@@ -1,0 +1,24 @@
+{
+  "name": "stoa-example-06-conformance-self-test",
+  "version": "0.0.1",
+  "description": "Stoa server that runs the conformance suite against itself on boot — CI-friendly L0-L4 guard",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "test": "tsx src/index.ts --ci",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@stoa/conformance": "^0.1.0",
+    "jose": "^5.9.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "Apache-2.0"
+}

@@ -1,0 +1,16 @@
+name = "stoa-server-fetch"
+main = "src/index.ts"
+compatibility_date = "2024-05-29"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+STOA_VERSION = "1"
+RUNTIME_VERSION = "0.1.0"
+VENDOR_DID = "did:web:stoa-fetch.vext.ai"
+STOA_FETCH_RESPECT_ROBOTS = "true"
+# STOA_FETCH_ALLOWED_HOSTS = ""   # comma-separated host allowlist (required — empty = all forbidden)
+# RECEIPT_PRIVATE_KEY_JWK = ""    # set in .dev.vars or Wrangler secret
+# RECEIPT_PUBLIC_KEY_JWK  = ""    # set in .dev.vars or Wrangler secret
+
+[dev]
+port = 8791

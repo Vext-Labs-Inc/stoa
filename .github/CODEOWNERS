@@ -1,0 +1,8 @@
+# Code Owners for Stoa
+#
+# Vext Labs, Inc. (vextlabs.com) maintains this repository as editor of the Stoa spec v0.1,
+# until the five-vendor foundation-handoff trigger. See docs/plans/janus/STOA.md.
+#
+# For questions, please open an issue or email juwel@vextlabs.ai.
+
+* @Vext-Labs

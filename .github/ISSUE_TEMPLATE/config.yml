@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions — Q&A, Ideas, Show & Tell
+    url: https://github.com/Vext-Labs-Inc/stoa/discussions
+    about: "Questions, ideas, integration help, vendor onboarding — start here. Faster signal than issues."
+  - name: Press / partnerships
+    url: mailto:juwel@vextlabs.ai
+    about: "Embargoed pitches, founder interviews, foundation handoff press."
+  - name: Vendor onboarding (your SaaS adopting Stoa)
+    url: mailto:juwel@vextlabs.ai
+    about: "Want to publish a Stoa contract or have a Vext-attested adapter generated for your product? Get in touch."

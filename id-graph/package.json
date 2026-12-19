@@ -1,0 +1,40 @@
+{
+  "name": "@stoa/id-graph",
+  "version": "0.1.0",
+  "description": "Stoa identity graph — portable agent identity and cross-hive reputation with migration attestations",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "bin": {
+    "stoa-id-graph": "./bin/stoa-id-graph.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "jose": "^5.9.6",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.5.4",
+    "vitest": "^2.1.8"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vext-Labs-Inc/stoa.git"
+  },
+  "keywords": ["stoa", "identity", "did", "reputation", "agent", "hive", "migration", "attestation", "portable"]
+}

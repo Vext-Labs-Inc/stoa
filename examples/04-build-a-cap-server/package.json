@@ -1,0 +1,23 @@
+{
+  "name": "stoa-example-04-build-a-cap-server",
+  "version": "0.0.1",
+  "description": "Minimal Stoa-conformant cap server — discovery, JWKS, /v1/cap, signed receipts. No Express.",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "start:prod": "node dist/index.js",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "jose": "^5.9.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "Apache-2.0"
+}

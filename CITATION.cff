@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+title: "Stoa: The Open Substrate for Agent-Readable SaaS"
+message: "If you use Stoa or build on its specification, please cite it."
+type: software
+authors:
+  - name: "Vext Labs"
+    affiliation: "Vext Labs, Inc."
+    email: "juwel@vextlabs.ai"
+    website: "https://tryvext.com"
+abstract: >
+  Stoa is the open standard, runtime, and federated registry for agent-readable
+  Software-as-a-Service. It defines the Stoa/1 wire envelope (typed I/O, signed
+  receipts, idempotency, compensation, privacy classes, hive-issued identity
+  with optional model attestation, live state-delta subscriptions), a reference
+  edge runtime on Cloudflare Workers + Durable Objects, a TypeScript reference
+  SDK, a federated capability registry with daily ES256-signed bundles, and an
+  automatable L0-L4 conformance test suite. The specification is published
+  under CC-BY-4.0; the runtime, SDK, registry, conformance suite, and reference
+  adapters are published under Apache-2.0. Editorial authority transfers to a
+  neutral foundation at the 5-vendor handoff trigger.
+keywords:
+  - "agent-readable saas"
+  - "ai agents"
+  - "agent runtime"
+  - "capability manifest"
+  - "model context protocol"
+  - "open standard"
+  - "signed receipts"
+  - "saga compensation"
+  - "federated registry"
+  - "machine-readable saas"
+license: "CC-BY-4.0 (specification) + Apache-2.0 (runtime / SDK / registry / conformance / adapters)"
+license-url: "https://github.com/Vext-Labs-Inc/stoa/blob/main/LICENSE"
+url: "https://stoa.tryvext.com"
+repository-code: "https://github.com/Vext-Labs-Inc/stoa"
+date-released: "2026-05-10"
+version: "0.1"
+preferred-citation:
+  type: misc
+  title: "Stoa: The Open Substrate for Agent-Readable SaaS"
+  authors:
+    - name: "Vext Labs"
+  year: 2026
+  month: 5
+  url: "https://github.com/Vext-Labs-Inc/stoa"
+identifiers:
+  - type: url
+    value: "https://github.com/Vext-Labs-Inc/stoa"
+    description: "Canonical repository"
+  - type: url
+    value: "https://stoa.tryvext.com"
+    description: "Project site"

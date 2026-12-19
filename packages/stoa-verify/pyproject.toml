@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stoa-verify"
+version = "0.1.0"
+description = "Reference verifier for Stoa receipts. JWS-ES256 + did:web + Merkle inclusion proof, in one CLI command."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Stoa Working Group" },
+]
+requires-python = ">=3.9"
+keywords = [
+  "stoa",
+  "receipts",
+  "agent",
+  "agent-readable-saas",
+  "jws",
+  "did-web",
+  "merkle",
+  "audit",
+  "verifier",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security :: Cryptography",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: System :: Distributed Computing",
+]
+dependencies = [
+  "requests>=2.28",
+  "cryptography>=41.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=7.0",
+  "pytest-mock>=3.10",
+]
+
+[project.urls]
+Homepage = "https://stoa.tryvext.com"
+Spec = "https://stoa.tryvext.com"
+SpecRepo = "https://github.com/Vext-Labs-Inc/stoa"
+Source = "https://github.com/Vext-Labs-Inc/stoa/tree/main/packages/stoa-verify"
+Issues = "https://github.com/Vext-Labs-Inc/stoa/issues"
+
+[project.scripts]
+stoa-verify = "stoa_verify.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+stoa_verify = ["py.typed"]

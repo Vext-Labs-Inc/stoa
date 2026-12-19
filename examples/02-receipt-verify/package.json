@@ -1,0 +1,23 @@
+{
+  "name": "stoa-example-02-receipt-verify",
+  "version": "0.0.1",
+  "description": "Standalone receipt verifier — reads receipts.jsonl + daily foundation root, verifies inclusion proofs",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "start:ci": "tsx src/index.ts --exit-code",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@stoa/sdk": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "Apache-2.0"
+}

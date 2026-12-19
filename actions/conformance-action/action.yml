@@ -1,0 +1,206 @@
+name: 'Stoa Conformance'
+description: 'Run the Stoa conformance suite against an HTTP endpoint and gate CI on the achieved conformance level.'
+author: 'Vext Labs'
+
+branding:
+  icon: 'check-circle'
+  color: 'green'
+
+inputs:
+  endpoint:
+    description: 'Stoa endpoint URL (e.g. https://example.com — the suite appends /v1/cap and /.well-known/stoa.json)'
+    required: true
+  required_level:
+    description: 'Minimum conformance level to pass (L0 | L1 | L2 | L3 | L4)'
+    required: false
+    default: 'L3'
+  timeout_seconds:
+    description: 'Per-test timeout in seconds'
+    required: false
+    default: '30'
+  agent_jwt:
+    description: 'Agent JWT for L3+ tests (required when required_level is L3 or L4)'
+    required: false
+    default: ''
+  publish_report:
+    description: 'Upload the conformance report as a GitHub Actions artifact'
+    required: false
+    default: 'true'
+  fail_on_regression:
+    description: 'Fail if the achieved level is lower than the last run (requires artifact from prior run)'
+    required: false
+    default: 'false'
+  node_version:
+    description: 'Node.js version to use for running the conformance suite'
+    required: false
+    default: '20'
+
+outputs:
+  achieved_level:
+    description: 'The conformance level achieved by the tested endpoint (L0–L4)'
+    value: ${{ steps.parse.outputs.achieved_level }}
+  passed:
+    description: 'Whether the endpoint met or exceeded the required_level ("true" or "false")'
+    value: ${{ steps.gate.outputs.passed }}
+  report_path:
+    description: 'Path to the JSON conformance report artifact'
+    value: 'stoa-conformance-report.json'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node_version }}
+
+    - name: Install Stoa conformance suite
+      shell: bash
+      run: |
+        npm install -g @stoa/conformance@latest
+        echo "stoa-conformance version: $(stoa-conformance --version)"
+
+    - name: Run conformance suite
+      id: run
+      shell: bash
+      env:
+        STOA_AGENT_JWT: ${{ inputs.agent_jwt }}
+      run: |
+        set +e  # Allow the suite to fail without stopping the step
+        JWT_FLAG=""
+        if [ -n "$STOA_AGENT_JWT" ]; then
+          JWT_FLAG="--agent-jwt $STOA_AGENT_JWT"
+        fi
+
+        stoa-conformance test "${{ inputs.endpoint }}" \
+          --level "${{ inputs.required_level }}" \
+          --timeout "${{ inputs.timeout_seconds }}" \
+          --json \
+          --output stoa-conformance-report.json \
+          $JWT_FLAG
+
+        SUITE_EXIT=$?
+        echo "suite_exit=${SUITE_EXIT}" >> $GITHUB_OUTPUT
+
+        if [ ! -f stoa-conformance-report.json ]; then
+          echo '{"achieved_level":"L_UNKNOWN","error":"Suite did not produce a report"}' > stoa-conformance-report.json
+        fi
+
+    - name: Parse conformance report
+      id: parse
+      shell: bash
+      run: |
+        if command -v jq &> /dev/null; then
+          ACHIEVED=$(jq -r '.achieved_level // "L_UNKNOWN"' stoa-conformance-report.json)
+          PASSED=$(jq -r '.summary.passed // 0' stoa-conformance-report.json)
+          FAILED=$(jq -r '.summary.failed // 0' stoa-conformance-report.json)
+          TOTAL=$(jq -r '.summary.total // 0' stoa-conformance-report.json)
+        else
+          # Fallback: grep for achieved_level if jq is unavailable
+          ACHIEVED=$(grep -o '"achieved_level":"[^"]*"' stoa-conformance-report.json | cut -d'"' -f4)
+          PASSED=0
+          FAILED=0
+          TOTAL=0
+        fi
+
+        echo "achieved_level=${ACHIEVED}" >> $GITHUB_OUTPUT
+        echo "tests_passed=${PASSED}" >> $GITHUB_OUTPUT
+        echo "tests_failed=${FAILED}" >> $GITHUB_OUTPUT
+        echo "tests_total=${TOTAL}" >> $GITHUB_OUTPUT
+
+        echo "Conformance summary:"
+        echo "  Achieved level: ${ACHIEVED}"
+        echo "  Tests: ${PASSED}/${TOTAL} passed, ${FAILED} failed"
+
+    - name: Publish conformance report artifact
+      if: ${{ inputs.publish_report == 'true' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: stoa-conformance-report
+        path: stoa-conformance-report.json
+        retention-days: 30
+
+    - name: Evaluate conformance gate
+      id: gate
+      shell: bash
+      run: |
+        # Level rank: L0=0, L1=1, L2=2, L3=3, L4=4, L_UNKNOWN=-1
+        level_rank() {
+          case "$1" in
+            L0) echo 0 ;;
+            L1) echo 1 ;;
+            L2) echo 2 ;;
+            L3) echo 3 ;;
+            L4) echo 4 ;;
+            *)  echo -1 ;;
+          esac
+        }
+
+        ACHIEVED="${{ steps.parse.outputs.achieved_level }}"
+        REQUIRED="${{ inputs.required_level }}"
+
+        ACHIEVED_RANK=$(level_rank "$ACHIEVED")
+        REQ_RANK=$(level_rank "$REQUIRED")
+
+        echo "achieved_level=${ACHIEVED}"
+        echo "required_level=${REQUIRED}"
+        echo "achieved_rank=${ACHIEVED_RANK}"
+        echo "required_rank=${REQ_RANK}"
+
+        if [ "$ACHIEVED_RANK" -ge "$REQ_RANK" ] && [ "$ACHIEVED_RANK" -ge 0 ]; then
+          echo "passed=true" >> $GITHUB_OUTPUT
+          echo "::notice title=Stoa Conformance::Achieved ${ACHIEVED} (required ${REQUIRED}) — PASS"
+        else
+          echo "passed=false" >> $GITHUB_OUTPUT
+          echo "::error title=Stoa Conformance::Achieved ${ACHIEVED}, required ${REQUIRED} — FAIL"
+          echo ""
+          echo "The Stoa conformance suite found that your endpoint achieved ${ACHIEVED},"
+          echo "which is below the required level ${REQUIRED}."
+          echo ""
+          echo "To diagnose failures, download the stoa-conformance-report artifact and inspect"
+          echo "the 'tests' array for entries where 'passed': false."
+          echo ""
+          echo "Run locally: npx @stoa/conformance test ${{ inputs.endpoint }} --level ${REQUIRED} --verbose"
+          exit 1
+        fi
+
+    - name: Print summary
+      if: always()
+      shell: bash
+      run: |
+        ACHIEVED="${{ steps.parse.outputs.achieved_level }}"
+        REQUIRED="${{ inputs.required_level }}"
+        PASSED="${{ steps.gate.outputs.passed }}"
+        TESTS_PASSED="${{ steps.parse.outputs.tests_passed }}"
+        TESTS_FAILED="${{ steps.parse.outputs.tests_failed }}"
+        TESTS_TOTAL="${{ steps.parse.outputs.tests_total }}"
+
+        cat >> $GITHUB_STEP_SUMMARY << EOF
+        ## Stoa Conformance Report
+
+        | Property | Value |
+        |---|---|
+        | Endpoint | \`${{ inputs.endpoint }}\` |
+        | Required level | \`${REQUIRED}\` |
+        | Achieved level | \`${ACHIEVED}\` |
+        | Gate | $([ "$PASSED" = "true" ] && echo "PASS" || echo "FAIL") |
+        | Tests passed | ${TESTS_PASSED} / ${TESTS_TOTAL} |
+        | Tests failed | ${TESTS_FAILED} |
+
+        EOF
+
+        if [ "$PASSED" != "true" ]; then
+          cat >> $GITHUB_STEP_SUMMARY << EOF
+
+        ### Remediation
+
+        Download the \`stoa-conformance-report\` artifact to see which tests failed.
+
+        To reproduce locally:
+        \`\`\`bash
+        npx @stoa/conformance test ${{ inputs.endpoint }} --level ${REQUIRED} --verbose
+        \`\`\`
+
+        Documentation: https://github.com/Vext-Labs-Inc/stoa/blob/main/docs/conformance/suite.md
+        EOF
+        fi

@@ -1,0 +1,70 @@
+# Stoa Shield — Corporate Default Policy
+# Apply to all agents operating on behalf of the corporate tenant.
+#
+# Evaluation order: deny → require → allow (default allow if nothing fires).
+
+policy: corporate-default
+version: 1.0.0
+description: >
+  Default policy for all Stoa agents in the corporate tenant.
+  Enforces spend limits, cooling-off periods on destructive operations,
+  TEE attestation for regulated capabilities, and rate limits on high-volume reads.
+
+deny:
+  # Block any payment charge over $1,000 (100,000 cents) without a human in the loop.
+  - cap_pattern: "urn:stoa:cap:*.payments.charge@*"
+    where: "budget.amount_cents > 100000"
+    require: human_confirmation
+    description: "Prevent autonomous agents from charging more than $1,000 without approval."
+
+  # Block any delete on caps whose side_effect_class is external.
+  # Requires a 2-hour cooling-off period (prevents accidental mass-deletes).
+  - cap_pattern: "urn:stoa:cap:*.*.delete@*"
+    where: "side_effect_class CONTAINS \"external\""
+    require: 2_hour_cooling_off_period
+    description: "External deletes are irreversible — enforce a cooling-off window."
+
+  # Block PHI data access from non-HIPAA-zone agents.
+  - cap_pattern: "urn:stoa:cap:*.medical.*@*"
+    where: "privacy.zone != \"us-hipaa\""
+    require: human_confirmation
+    description: "PHI must only be accessed from within a HIPAA-certified zone."
+
+  # Block any write to the billing system over $50k without 2FA.
+  - cap_pattern: "urn:stoa:cap:*.billing.write@*"
+    where: "budget.amount_cents > 5000000"
+    require: 2fa
+    description: "High-value billing writes require a fresh 2FA token."
+
+  # Block bulk exports of more than 10,000 records.
+  - cap_pattern: "urn:stoa:cap:*.*.export@*"
+    where: "privacy.record_count > 10000"
+    require: human_confirmation
+    description: "Bulk data exports over 10k records require human sign-off."
+
+allow:
+  # Allow code reviews at up to 100/hour per agent.
+  - cap_pattern: "urn:stoa:cap:vext.code.review@*"
+    rate: "100/hour"
+    description: "Code reviews are encouraged but rate-limited to prevent runaway loops."
+
+  # Allow read-only CRM access at up to 1000/hour.
+  - cap_pattern: "urn:stoa:cap:*.crm.read@*"
+    rate: "1000/hour"
+    description: "CRM reads are allowed at high frequency; rate limit protects API quotas."
+
+  # Allow internal email sends at up to 50/minute.
+  - cap_pattern: "urn:stoa:cap:*.email.send@*"
+    rate: "50/minute"
+    description: "Email sends allowed; rate cap prevents spam-style loops."
+
+require:
+  # All financial capabilities require at minimum hardware-signed attestation.
+  - cap_pattern: "urn:stoa:cap:*.financial.*@*"
+    model_attestation_class: TEE_rooted
+    description: "Financial operations must run in a TEE-rooted model environment."
+
+  # Medical capabilities require TEE attestation.
+  - cap_pattern: "urn:stoa:cap:*.medical.*@*"
+    model_attestation_class: TEE_rooted
+    description: "Medical caps require verifiable TEE attestation for audit integrity."

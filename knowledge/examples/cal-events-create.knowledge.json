@@ -1,0 +1,251 @@
+{
+  "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+  "summary": "Creates a new calendar event for a user. Accepts a title, start/end time, attendees, and optional conference link. Returns a stable event ID and a shareable invite URL. Does not check slot availability before writing — call cal.events.find_slot first if the time is not already confirmed.",
+  "explainer_url": "https://docs.cal.com/api-reference/events/create",
+  "examples_url": "https://knowledge.stoa.dev/caps/cal.events.create@1.5.2/examples.json",
+  "decision_tree_url": "https://knowledge.stoa.dev/caps/cal.events.create@1.5.2/tree.json",
+  "safety_class": "medium",
+  "when_not_to_use": [
+    "Do not use to reschedule an existing event — use urn:stoa:cap:cal.events.update@1.5.2 instead.",
+    "Do not use when the target calendar is read-only (check cal.calendars.list permissions first).",
+    "Do not use for recurring events with complex RRULE patterns — use urn:stoa:cap:cal.events.create_recurring@1.0.0 instead.",
+    "Do not use if the user has not yet connected their calendar — run urn:stoa:cap:cal.auth.connect@1.0.0 first."
+  ],
+  "prerequisite_caps": [
+    "urn:stoa:cap:cal.auth.connect@1.0.0",
+    "urn:stoa:cap:cal.events.find_slot@1.2.0"
+  ],
+  "successor_caps": [
+    "urn:stoa:cap:cal.events.notify@1.0.0",
+    "urn:stoa:cap:cal.events.add_conferencing@1.1.0"
+  ],
+  "error_recovery": [
+    {
+      "error_code": "SLOT_CONFLICT",
+      "description": "The requested time slot is already occupied by another event on the user's primary calendar.",
+      "recovery_steps": [
+        "Call urn:stoa:cap:cal.events.find_slot@1.2.0 with a wider time_range (±2 hours from original) to find an open slot.",
+        "Present the top 3 alternatives to the user with their local times.",
+        "Retry cal.events.create with the user-selected alternative slot."
+      ],
+      "fallback_cap": "urn:stoa:cap:cal.events.find_slot@1.2.0",
+      "surface_to_user": true
+    },
+    {
+      "error_code": "AUTH_EXPIRED",
+      "description": "The calendar integration OAuth token has expired or been revoked by the user.",
+      "recovery_steps": [
+        "Call urn:stoa:cap:cal.auth.refresh@1.0.0 to attempt a silent token refresh.",
+        "If refresh fails, call urn:stoa:cap:cal.auth.connect@1.0.0 to prompt re-authorization.",
+        "Once auth is restored, retry the original create request."
+      ],
+      "fallback_cap": "urn:stoa:cap:cal.auth.refresh@1.0.0",
+      "surface_to_user": false
+    },
+    {
+      "error_code": "ATTENDEE_NOT_FOUND",
+      "description": "One or more attendees in the invite list do not have a resolvable email or calendar identity.",
+      "recovery_steps": [
+        "Call urn:stoa:cap:contacts.resolve@1.0.0 for each unresolved attendee to get their canonical email.",
+        "If resolution fails, ask the user to confirm the attendee's email address before retrying."
+      ],
+      "surface_to_user": true
+    },
+    {
+      "error_code": "QUOTA_EXCEEDED",
+      "description": "The user or team has hit the Cal.com plan limit for events this month.",
+      "recovery_steps": [
+        "Inform the user of the quota limit and the plan upgrade URL.",
+        "Do not retry automatically — this requires user action."
+      ],
+      "surface_to_user": true
+    },
+    {
+      "error_code": "DURATION_TOO_SHORT",
+      "description": "The event duration is below the vendor minimum (typically 5 minutes).",
+      "recovery_steps": [
+        "Adjust the end_time to be at least 5 minutes after start_time.",
+        "If the user explicitly requested a shorter slot, surface DURATION_TOO_SHORT and ask them to confirm the adjusted time."
+      ],
+      "surface_to_user": false
+    }
+  ],
+  "cost_signals": [
+    {
+      "use_case": "single_event_no_conferencing",
+      "min_cents": 0,
+      "max_cents": 0,
+      "note": "Free on Cal.com free tier. Pro plan: 0¢ per event (flat monthly)."
+    },
+    {
+      "use_case": "single_event_with_zoom_conferencing",
+      "min_cents": 0,
+      "max_cents": 1,
+      "note": "Conferencing link generation via Zoom integration may count against API quota."
+    },
+    {
+      "use_case": "batch_50_events",
+      "min_cents": 0,
+      "max_cents": 5,
+      "note": "Batch creates via API loop. Rate limited to 10 req/s on Pro, 2 req/s on free."
+    }
+  ],
+  "examples": [
+    {
+      "name": "30min_demo_call",
+      "input": {
+        "title": "Product Demo — Acme Corp",
+        "start_time": "2026-05-15T14:00:00Z",
+        "end_time": "2026-05-15T14:30:00Z",
+        "timezone": "America/New_York",
+        "attendees": [
+          { "email": "buyer@acme.com", "name": "Jane Buyer" }
+        ],
+        "description": "30-minute product walkthrough",
+        "location": "Zoom (link TBD)"
+      },
+      "expected_output_shape": {
+        "event_id": "evt_abc123",
+        "invite_url": "https://cal.com/events/evt_abc123",
+        "start_time": "2026-05-15T14:00:00Z",
+        "end_time": "2026-05-15T14:30:00Z",
+        "status": "confirmed"
+      },
+      "notes": "Most common use case. The agent should resolve the timezone from user memory before defaulting to UTC. Check PREF.scheduling memory for preferred call duration.",
+      "tags": ["common"]
+    },
+    {
+      "name": "all_day_event",
+      "input": {
+        "title": "Company Offsite — No Meetings",
+        "start_time": "2026-06-01",
+        "end_time": "2026-06-03",
+        "all_day": true,
+        "attendees": [],
+        "description": "Block calendar for company offsite. No external meetings."
+      },
+      "expected_output_shape": {
+        "event_id": "evt_def456",
+        "invite_url": "https://cal.com/events/evt_def456",
+        "all_day": true,
+        "status": "confirmed"
+      },
+      "notes": "All-day events use date strings (YYYY-MM-DD), not ISO datetimes. Omit timezone. Attendees may be empty for blocker events.",
+      "tags": ["common", "edge-case"]
+    },
+    {
+      "name": "slot_conflict_error",
+      "input": {
+        "title": "1:1 with Eng Lead",
+        "start_time": "2026-05-20T10:00:00Z",
+        "end_time": "2026-05-20T11:00:00Z",
+        "timezone": "Europe/London",
+        "attendees": [
+          { "email": "engleader@company.com", "name": "Alex Lead" }
+        ]
+      },
+      "expected_output_shape": {
+        "error": "SLOT_CONFLICT",
+        "conflicting_event_id": "evt_xyz789",
+        "conflicting_event_title": "Board Call"
+      },
+      "notes": "When SLOT_CONFLICT is returned, do not surface the error directly. Call cal.events.find_slot with a ±2h window and offer alternatives. Only surface to user if no alternatives exist within the working day.",
+      "tags": ["error", "edge-case"]
+    }
+  ],
+  "decision_tree": {
+    "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+    "version": "1.2",
+    "entry_node": "check_existing_event",
+    "nodes": [
+      {
+        "id": "check_existing_event",
+        "question": "Does an event already exist for this request (same title, same attendees, overlapping time)?",
+        "branches": [
+          {
+            "condition": "context.event_exists",
+            "next": "check_update_intent"
+          },
+          {
+            "condition": "otherwise",
+            "next": "check_auth"
+          }
+        ]
+      },
+      {
+        "id": "check_update_intent",
+        "question": "Is the user trying to change an existing event rather than create a new one?",
+        "branches": [
+          {
+            "condition": "context.user_wants_update",
+            "next": "use:urn:stoa:cap:cal.events.update@1.5.2"
+          },
+          {
+            "condition": "context.user_wants_duplicate",
+            "next": "check_auth"
+          },
+          {
+            "condition": "otherwise",
+            "next": "ask_user"
+          }
+        ]
+      },
+      {
+        "id": "check_auth",
+        "question": "Is the user's calendar integration connected and the OAuth token valid?",
+        "branches": [
+          {
+            "condition": "context.auth_connected",
+            "next": "check_slot"
+          },
+          {
+            "condition": "context.auth_refresh_possible",
+            "next": "use:urn:stoa:cap:cal.auth.refresh@1.0.0"
+          },
+          {
+            "condition": "otherwise",
+            "next": "use:urn:stoa:cap:cal.auth.connect@1.0.0"
+          }
+        ]
+      },
+      {
+        "id": "check_slot",
+        "question": "Has the time slot been confirmed as available (via cal.events.find_slot or explicit user instruction)?",
+        "branches": [
+          {
+            "condition": "context.slot_confirmed",
+            "next": "check_conferencing"
+          },
+          {
+            "condition": "context.user_explicitly_chose_time",
+            "next": "check_conferencing"
+          },
+          {
+            "condition": "otherwise",
+            "next": "use:urn:stoa:cap:cal.events.find_slot@1.2.0"
+          }
+        ]
+      },
+      {
+        "id": "check_conferencing",
+        "question": "Does this event need a video conferencing link (Zoom, Meet, Teams)?",
+        "branches": [
+          {
+            "condition": "context.conferencing_requested",
+            "next": "use"
+          },
+          {
+            "condition": "context.attendees_count === 0",
+            "next": "use"
+          },
+          {
+            "condition": "otherwise",
+            "next": "use"
+          }
+        ]
+      }
+    ]
+  },
+  "ts": 1746662400,
+  "sig": "v0sig.cal-events-create-1-5-2-reference-artifact"
+}

@@ -1,0 +1,178 @@
+{
+  "vendor_did": "did:web:cal.com",
+  "cap_urn_pattern": "urn:stoa:cap:cal.*",
+  "recorded_at": "2026-05-10",
+  "version": "1.0",
+  "signed_by": "did:web:cal.com",
+  "sig": "stoa-sandbox-unsigned.eyJ2ZW5kb3JfZGlkIjoiZGlkOndlYjpjYWwuY29tIiwicmVjb3JkZWRfYXQiOiIyMDI2LTA1LTEwIn0",
+  "recordings": [
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.0.0",
+      "inputs_hash": "sha256:a3f1c8e2b7d4f6a9c1e3b5d7f9a2c4e6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a8",
+      "inputs": {
+        "title": "Product Demo — Acme Corp",
+        "duration_min": 30,
+        "attendees": ["alice@acme.com"],
+        "start_iso": "2026-05-15T14:00:00Z",
+        "timezone": "UTC"
+      },
+      "output": {
+        "event_id": "evt_sandbox_001",
+        "title": "Product Demo — Acme Corp",
+        "status": "confirmed",
+        "start": "2026-05-15T14:00:00Z",
+        "end": "2026-05-15T14:30:00Z",
+        "timezone": "UTC",
+        "attendees": [
+          {
+            "email": "alice@acme.com",
+            "name": "Alice Smith",
+            "response": "pending"
+          }
+        ],
+        "meeting_url": "https://cal.com/meet/sandbox-abc123",
+        "calendar_id": "cal_primary",
+        "created_at": "2026-05-10T09:00:00Z"
+      },
+      "state_delta": {
+        "urn": "urn:stoa:res:cal.event:evt_sandbox_001",
+        "changed_paths": ["/status", "/attendees"],
+        "new_version": 1
+      },
+      "side_effects": [
+        {
+          "kind": "email.send",
+          "description": "Invite email sent to alice@acme.com",
+          "estimated_cost_cents": 0
+        },
+        {
+          "kind": "calendar.block",
+          "description": "30-minute slot blocked on host calendar",
+          "estimated_cost_cents": 0
+        }
+      ],
+      "cost_cents": 0,
+      "tags": ["happy-path"],
+      "privacy_class": "public"
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.0.0",
+      "inputs_hash": "sha256:b4e2d9f3c8a5e7b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a1c3e5b7d9f1a3c5e7b9",
+      "inputs": {
+        "title": "Product Demo — Acme Corp",
+        "duration_min": 30,
+        "attendees": ["alice@acme.com"],
+        "start_iso": "2026-05-15T14:00:00Z",
+        "timezone": "UTC",
+        "force_conflict": true
+      },
+      "output": {
+        "error": "SLOT_UNAVAILABLE",
+        "message": "The requested time slot is already booked.",
+        "conflicting_event_id": "evt_existing_042",
+        "next_available": "2026-05-15T15:00:00Z"
+      },
+      "side_effects": [],
+      "cost_cents": 0,
+      "error": {
+        "code": "SLOT_UNAVAILABLE",
+        "message": "The requested time slot is already booked.",
+        "retryable": false
+      },
+      "tags": ["error", "conflict"],
+      "privacy_class": "public"
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.slots.find@1.0.0",
+      "inputs_hash": "sha256:c5f3e0a4d9b6f8c2e4a6c8e0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0",
+      "inputs": {
+        "duration_min": 30,
+        "attendees": ["alice@acme.com"],
+        "window_start": "2026-05-15T00:00:00Z",
+        "window_end": "2026-05-16T00:00:00Z",
+        "timezone": "UTC"
+      },
+      "output": {
+        "available_slots": [
+          {
+            "start": "2026-05-15T09:00:00Z",
+            "end": "2026-05-15T09:30:00Z",
+            "score": 0.95
+          },
+          {
+            "start": "2026-05-15T14:00:00Z",
+            "end": "2026-05-15T14:30:00Z",
+            "score": 0.88
+          },
+          {
+            "start": "2026-05-15T16:00:00Z",
+            "end": "2026-05-15T16:30:00Z",
+            "score": 0.72
+          }
+        ],
+        "timezone": "UTC",
+        "queried_at": "2026-05-10T09:00:00Z"
+      },
+      "side_effects": [],
+      "cost_cents": 0,
+      "tags": ["happy-path"],
+      "privacy_class": "public"
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.slots.find@1.0.0",
+      "inputs_hash": "sha256:d6a4f1b5e0c7f9d3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b3d5f7a9c1",
+      "inputs": {
+        "duration_min": 30,
+        "attendees": ["alice@acme.com"],
+        "window_start": "2026-05-15T00:00:00Z",
+        "window_end": "2026-05-15T08:00:00Z",
+        "timezone": "UTC"
+      },
+      "output": {
+        "available_slots": [],
+        "no_availability_reason": "Outside business hours for all attendees.",
+        "timezone": "UTC",
+        "queried_at": "2026-05-10T09:00:00Z"
+      },
+      "side_effects": [],
+      "cost_cents": 0,
+      "tags": ["edge-case", "no-availability"],
+      "privacy_class": "public"
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.cancel@1.0.0",
+      "inputs_hash": "sha256:e7b5c2d6f1a8e0c4f6b8d0f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a0c2",
+      "inputs": {
+        "event_id": "evt_sandbox_001",
+        "reason": "Attendee request",
+        "notify_attendees": true
+      },
+      "output": {
+        "event_id": "evt_sandbox_001",
+        "status": "cancelled",
+        "cancelled_at": "2026-05-10T10:00:00Z",
+        "notifications_sent": ["alice@acme.com"]
+      },
+      "state_delta": {
+        "urn": "urn:stoa:res:cal.event:evt_sandbox_001",
+        "changed_paths": ["/status", "/cancelled_at"],
+        "new_version": 2
+      },
+      "side_effects": [
+        {
+          "kind": "email.send",
+          "description": "Cancellation email sent to alice@acme.com",
+          "estimated_cost_cents": 0
+        },
+        {
+          "kind": "calendar.unblock",
+          "description": "Slot returned to host calendar",
+          "estimated_cost_cents": 0
+        }
+      ],
+      "cost_cents": 0,
+      "tags": ["happy-path"],
+      "privacy_class": "public"
+    }
+  ]
+}

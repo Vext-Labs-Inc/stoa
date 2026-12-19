@@ -1,0 +1,39 @@
+name: Pre-RFC proposal
+description: Float a proposal for a future Stoa RFC. Substantive spec changes go through the RFC process.
+title: "[pre-rfc] "
+labels: ["rfc", "discussion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Substantive spec changes go through PR-based RFCs (see [CONTRIBUTING.md](https://github.com/Vext-Labs-Inc/stoa/blob/main/CONTRIBUTING.md#tier-3--rfc--pull-request-proposal-with-implementation)). This issue is for **pre-RFC discussion** — float the idea here first to gather feedback before drafting the formal RFC.
+  - type: input
+    id: title
+    attributes:
+      label: Working title
+      placeholder: "Receipt anchoring SLA at T+1h"
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What's the problem? What current spec text doesn't address it?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What change to the spec / runtime / SDK would address the motivation?
+    validations:
+      required: true
+  - type: textarea
+    id: implementation
+    attributes:
+      label: Implementation sketch
+      description: A credible plan for at least one reference implementation.
+  - type: textarea
+    id: openquestions
+    attributes:
+      label: Open questions for discussion

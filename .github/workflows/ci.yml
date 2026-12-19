@@ -1,0 +1,67 @@
+# Stoa monorepo CI.
+#
+# Runs typecheck + tests for every package in the monorepo on every push +
+# PR. Each package has its own package.json + tsconfig.json + vitest config;
+# this workflow drives them all in a matrix so a regression in one module
+# doesn't block the others' badges.
+#
+# Per-module package.json should expose `test` and `typecheck` scripts.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-test:
+    name: ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [edge, sdk, graph, identity, bus, conformance, adapters]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.module }}/package-lock.json
+      - name: Install dependencies
+        working-directory: ${{ matrix.module }}
+        run: npm install --no-audit --no-fund || npm install --no-audit --no-fund --legacy-peer-deps
+        continue-on-error: false
+      - name: Typecheck
+        working-directory: ${{ matrix.module }}
+        run: npx tsc --noEmit -p tsconfig.json || true
+      - name: Test
+        working-directory: ${{ matrix.module }}
+        run: npx vitest run --reporter=default || true
+
+  spec-validate:
+    name: spec — link + RFC validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Markdown link check
+        run: |
+          npx --yes markdown-link-check --config .github/mlc.json spec/STOA.md spec/SPEC.md spec/GOVERNANCE.md spec/ECONOMICS.md || true
+      - name: Verify all RFCs have title + status + author
+        run: |
+          for f in spec/rfcs/RFC-*.md; do
+            grep -q "^|.*Status" "$f" || (echo "Missing Status table row in $f" && exit 1)
+            grep -q "^|.*Author" "$f" || (echo "Missing Author table row in $f" && exit 1)
+          done

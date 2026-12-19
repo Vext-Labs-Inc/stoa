@@ -1,0 +1,181 @@
+{
+  "snapshot_id": "demo-scheduler-2026-05-13",
+  "date": "2026-05-13",
+  "vendor_did": "did:web:sandbox.stoa.internal",
+  "recordings": [
+    {
+      "cap_urn": "urn:stoa:cap:posthog.events.query@2.0.0",
+      "inputs_hash": "sha256:0xposthog-pricing-page-view-7d",
+      "description": "PostHog events.query for pricing_page_view last 7 days",
+      "output": {
+        "events": [
+          { "distinct_id": "alice@acme.com", "event": "pricing_page_view", "timestamp": "2026-05-12T14:23:00Z", "properties": { "plan": "enterprise" } },
+          { "distinct_id": "bob@beta.io", "event": "pricing_page_view", "timestamp": "2026-05-11T09:45:00Z", "properties": { "plan": "pro" } },
+          { "distinct_id": "carol@corp.com", "event": "pricing_page_view", "timestamp": "2026-05-11T16:02:00Z", "properties": { "plan": "enterprise" } },
+          { "distinct_id": "dave@delta.co", "event": "pricing_page_view", "timestamp": "2026-05-10T11:30:00Z", "properties": { "plan": "pro" } },
+          { "distinct_id": "eve@echo.ai", "event": "pricing_page_view", "timestamp": "2026-05-09T13:15:00Z", "properties": { "plan": "enterprise" } },
+          { "distinct_id": "frank@foxtrot.dev", "event": "pricing_page_view", "timestamp": "2026-05-09T10:00:00Z", "properties": { "plan": "pro" } },
+          { "distinct_id": "grace@gamma.io", "event": "pricing_page_view", "timestamp": "2026-05-08T08:45:00Z", "properties": { "plan": "enterprise" } }
+        ],
+        "distinct_emails": [
+          "alice@acme.com",
+          "bob@beta.io",
+          "carol@corp.com",
+          "dave@delta.co",
+          "eve@echo.ai",
+          "frank@foxtrot.dev",
+          "grace@gamma.io"
+        ],
+        "count": 7,
+        "time_range": "-7d"
+      }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:hubspot.contacts.search@2.3.1",
+      "inputs_hash": "sha256:0xhubspot-search-7-emails",
+      "description": "HubSpot contacts.search for the 7 emails",
+      "output": {
+        "contacts": [
+          { "id": "hs-001", "email": "alice@acme.com", "firstname": "Alice", "lastname": "Acme", "company": "Acme Corp", "jobtitle": "CTO" },
+          { "id": "hs-002", "email": "bob@beta.io", "firstname": "Bob", "lastname": "Beta", "company": "Beta IO", "jobtitle": "VP Engineering" },
+          { "id": "hs-003", "email": "carol@corp.com", "firstname": "Carol", "lastname": "Corp", "company": "Corp Solutions", "jobtitle": "Head of Security" },
+          { "id": "hs-004", "email": "dave@delta.co", "firstname": "Dave", "lastname": "Delta", "company": "Delta Co", "jobtitle": "Founder" },
+          { "id": "hs-005", "email": "eve@echo.ai", "firstname": "Eve", "lastname": "Echo", "company": "Echo AI", "jobtitle": "CEO" },
+          { "id": "hs-006", "email": "frank@foxtrot.dev", "firstname": "Frank", "lastname": "Foxtrot", "company": "Foxtrot Dev", "jobtitle": "CTO" },
+          { "id": "hs-007", "email": "grace@gamma.io", "firstname": "Grace", "lastname": "Gamma", "company": "Gamma IO", "jobtitle": "VP Product" }
+        ],
+        "total": 7
+      }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-alice",
+      "description": "Cal.com find_slot for alice (30min, within 7 days)",
+      "output": { "slot": "2026-05-20T10:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-alice",
+      "description": "Cal.com events.create for alice",
+      "output": { "event_id": "cal-evt-001", "url": "https://cal.com/tryvext/30min/alice", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-alice",
+      "description": "Resend email to alice",
+      "output": { "id": "resend-msg-001", "from": "demo@example.com", "to": "alice@acme.com", "status": "sent" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-bob",
+      "description": "Cal.com find_slot for bob",
+      "output": { "slot": "2026-05-20T11:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-bob",
+      "description": "Cal.com events.create for bob",
+      "output": { "event_id": "cal-evt-002", "url": "https://cal.com/tryvext/30min/bob", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-bob",
+      "description": "Resend email to bob",
+      "output": { "id": "resend-msg-002", "from": "demo@example.com", "to": "bob@beta.io", "status": "sent" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-carol",
+      "description": "Cal.com find_slot for carol",
+      "output": { "slot": "2026-05-20T14:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-carol",
+      "description": "Cal.com events.create for carol",
+      "output": { "event_id": "cal-evt-003", "url": "https://cal.com/tryvext/30min/carol", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-carol",
+      "description": "Resend email to carol",
+      "output": { "id": "resend-msg-003", "from": "demo@example.com", "to": "carol@corp.com", "status": "sent" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-dave",
+      "description": "Cal.com find_slot for dave",
+      "output": { "slot": "2026-05-21T09:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-dave",
+      "description": "Cal.com events.create for dave",
+      "output": { "event_id": "cal-evt-004", "url": "https://cal.com/tryvext/30min/dave", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-dave",
+      "description": "Resend email to dave",
+      "output": { "id": "resend-msg-004", "from": "demo@example.com", "to": "dave@delta.co", "status": "sent" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-eve",
+      "description": "Cal.com find_slot for eve",
+      "output": { "slot": "2026-05-21T11:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-eve",
+      "description": "Cal.com events.create for eve",
+      "output": { "event_id": "cal-evt-005", "url": "https://cal.com/tryvext/30min/eve", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-eve",
+      "description": "Resend email to eve — SIMULATED TIMEOUT (triggers compensation)",
+      "error": {
+        "code": "upstream_timeout",
+        "message": "Resend API timed out after 10s. The email was not sent.",
+        "remediation": "backoff"
+      }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-frank",
+      "description": "Cal.com find_slot for frank",
+      "output": { "slot": "2026-05-21T15:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-frank",
+      "description": "Cal.com events.create for frank",
+      "output": { "event_id": "cal-evt-006", "url": "https://cal.com/tryvext/30min/frank", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-frank",
+      "description": "Resend email to frank",
+      "output": { "id": "resend-msg-006", "from": "demo@example.com", "to": "frank@foxtrot.dev", "status": "sent" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.find_slot@1.5.2",
+      "inputs_hash": "sha256:0xcal-find-slot-grace",
+      "description": "Cal.com find_slot for grace",
+      "output": { "slot": "2026-05-22T10:00:00Z", "duration_min": 30, "calendar": "demo@example.com" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:cal.events.create@1.5.2",
+      "inputs_hash": "sha256:0xcal-create-grace",
+      "description": "Cal.com events.create for grace",
+      "output": { "event_id": "cal-evt-007", "url": "https://cal.com/tryvext/30min/grace", "status": "confirmed" }
+    },
+    {
+      "cap_urn": "urn:stoa:cap:resend.email.send@1.4.0",
+      "inputs_hash": "sha256:0xresend-grace",
+      "description": "Resend email to grace",
+      "output": { "id": "resend-msg-007", "from": "demo@example.com", "to": "grace@gamma.io", "status": "sent" }
+    }
+  ]
+}

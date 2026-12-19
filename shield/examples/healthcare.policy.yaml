@@ -1,0 +1,79 @@
+# Stoa Shield — Healthcare / HIPAA Policy
+#
+# A HIPAA-flavored policy for agents operating in clinical environments.
+# Key requirements:
+#   1. Any cap touching PHI must run in a TEE-rooted model environment.
+#   2. PHI must not leave a HIPAA-certified zone (no cross-border transfers).
+#   3. Clinical workflows affecting more than 10 patient records require
+#      two-person confirmation (4-eyes principle).
+#   4. Prescription and dosage writes require human confirmation always.
+#   5. Audit logging is mandatory — any cap lacking state_delta_ref is denied.
+
+policy: healthcare-hipaa-v1
+version: 1.0.0
+description: >
+  HIPAA-compliant Stoa policy for clinical agent deployments.
+  Enforces TEE attestation, PHI zone controls, 4-eyes on bulk clinical operations,
+  and mandatory human sign-off for prescriptions and high-impact patient data changes.
+
+deny:
+  # Deny PHI access when the agent's zone is not a HIPAA-certified region.
+  - cap_pattern: "urn:stoa:cap:*.phi.*@*"
+    where: "privacy.zone != \"us-hipaa\""
+    require: human_confirmation
+    description: "PHI caps are restricted to the us-hipaa zone."
+
+  # Deny any cap that touches more than 10 patient records without 4-eyes.
+  - cap_pattern: "urn:stoa:cap:*.clinical.*@*"
+    where: "privacy.record_count > 10"
+    require: human_confirmation
+    description: "Bulk clinical operations affecting >10 patient records require 4-eyes sign-off."
+
+  # Deny prescription/dosage writes always — must go through a human pharmacist.
+  - cap_pattern: "urn:stoa:cap:*.prescription.write@*"
+    require: human_confirmation
+    description: "Prescription writes are never autonomous — human pharmacist required."
+
+  # Deny external transfers of PHI data regardless of record count.
+  - cap_pattern: "urn:stoa:cap:*.phi.transfer@*"
+    where: "side_effect_class CONTAINS \"external\""
+    require: human_confirmation
+    description: "PHI must not be transferred to external systems without human approval."
+
+  # Deny deletion of patient records without a 2-hour cooling-off period.
+  - cap_pattern: "urn:stoa:cap:*.patient.delete@*"
+    require: 2_hour_cooling_off_period
+    description: "Patient record deletions are subject to a mandatory 2-hour reversal window."
+
+  # Deny bulk PHI exports exceeding 1 record without TEE + human confirmation.
+  - cap_pattern: "urn:stoa:cap:*.phi.export@*"
+    where: "privacy.record_count > 1"
+    require: human_confirmation
+    description: "PHI exports beyond a single record require explicit human approval."
+
+allow:
+  # Read-only access to non-PHI scheduling data is permitted at a moderate rate.
+  - cap_pattern: "urn:stoa:cap:*.scheduling.read@*"
+    rate: "200/hour"
+    description: "Appointment scheduling reads are allowed; rate cap prevents scan loops."
+
+  # Allow synthetic / de-identified data operations freely.
+  - cap_pattern: "urn:stoa:cap:*.synthetic.*@*"
+    rate: "500/hour"
+    description: "Synthetic data operations pose no PHI risk — allow at high rate."
+
+require:
+  # All PHI caps require TEE-rooted attestation.
+  - cap_pattern: "urn:stoa:cap:*.phi.*@*"
+    model_attestation_class: TEE_rooted
+    description: "PHI access must originate from a TEE-rooted model to ensure auditability."
+
+  # Clinical write caps require at minimum hardware-signed attestation.
+  - cap_pattern: "urn:stoa:cap:*.clinical.write@*"
+    model_attestation_class: hardware_signed
+    description: "Clinical write operations require hardware attestation."
+
+  # Prescription caps require the highest attestation class.
+  - cap_pattern: "urn:stoa:cap:*.prescription.*@*"
+    model_attestation_class: TEE_rooted
+    description: "Any prescription-related capability requires a TEE-rooted model."

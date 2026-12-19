@@ -1,0 +1,4 @@
+# Public-by-design: a signed daily Merkle root published as an example for receipt verification (signature, not a secret).
+examples/02-receipt-verify/foundation_root_2026-05-13.sig:jwt:1
+# The W3C did:key example identifier in a documentation page (public identifier, not a secret).
+docs/concepts/05-identity.md:generic-api-key:48

@@ -1,0 +1,149 @@
+# Example: Stoa Conformance CI workflow
+#
+# Copy this file to .github/workflows/stoa-conformance.yml in your vendor repository.
+# Adjust the endpoint, required_level, and deploy steps for your setup.
+#
+# This workflow:
+#   1. Runs on every push to main and every pull request.
+#   2. Deploys to a staging/preview environment (add your deploy steps).
+#   3. Runs the Stoa conformance suite against the deployed endpoint.
+#   4. Fails the PR if the achieved level is below required_level.
+#   5. Uploads the JSON conformance report as an artifact.
+#   6. On main merges (non-PR), optionally notifies about conformance status.
+
+name: Stoa Conformance
+
+on:
+  push:
+    branches:
+      - main
+      - 'release/**'
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+# Only run one conformance suite at a time per branch
+concurrency:
+  group: stoa-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─── Build ─────────────────────────────────────────────────────────────────
+  build:
+    name: Build server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-dist
+          path: dist/
+          retention-days: 1
+
+  # ─── Deploy to staging ─────────────────────────────────────────────────────
+  deploy-staging:
+    name: Deploy to staging
+    needs: build
+    runs-on: ubuntu-latest
+    outputs:
+      endpoint: ${{ steps.deploy.outputs.endpoint }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: server-dist
+          path: dist/
+
+      # ── Cloudflare Workers example ──────────────────────────────────────────
+      # Uncomment and adapt for your deploy target.
+      #
+      # - name: Deploy to Cloudflare Workers (preview)
+      #   id: deploy
+      #   uses: cloudflare/wrangler-action@v3
+      #   with:
+      #     apiToken: ${{ secrets.CF_API_TOKEN }}
+      #     command: deploy --env preview
+      #   env:
+      #     STOA_SIGNING_KEY: ${{ secrets.STOA_SIGNING_KEY }}
+
+      # ── Vercel example ──────────────────────────────────────────────────────
+      #
+      # - name: Deploy to Vercel (preview)
+      #   id: deploy
+      #   run: |
+      #     DEPLOY_URL=$(npx vercel --token ${{ secrets.VERCEL_TOKEN }} --yes 2>&1 | tail -1)
+      #     echo "endpoint=${DEPLOY_URL}" >> $GITHUB_OUTPUT
+      #   env:
+      #     VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      #     VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      # ── Placeholder — replace with your actual deploy step ─────────────────
+      - name: Deploy (placeholder — replace with your deploy step)
+        id: deploy
+        run: |
+          # Replace this with your actual deploy command.
+          # The step must output the live endpoint URL as:
+          #   echo "endpoint=https://your-staging-url.example.com" >> $GITHUB_OUTPUT
+          echo "endpoint=${{ secrets.STOA_STAGING_ENDPOINT }}" >> $GITHUB_OUTPUT
+
+  # ─── Stoa conformance ──────────────────────────────────────────────────────
+  conformance:
+    name: Stoa Conformance (${{ matrix.level }})
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Test multiple levels in parallel. The required_level job gates the PR.
+        level: ['L1', 'L2', 'L3']
+    steps:
+      - uses: stoa-spec/conformance-action@v1
+        with:
+          endpoint: ${{ needs.deploy-staging.outputs.endpoint }}
+          required_level: ${{ matrix.level }}
+          timeout_seconds: 30
+          agent_jwt: ${{ secrets.STOA_AGENT_JWT }}
+          publish_report: true
+        id: conformance-${{ matrix.level }}
+
+  # ─── Gate: minimum required level ──────────────────────────────────────────
+  conformance-gate:
+    name: Conformance gate (L3 required)
+    needs: conformance
+    runs-on: ubuntu-latest
+    # This job exists to be required in branch protection rules.
+    # Set your required minimum level here and in the conformance job matrix.
+    steps:
+      - name: Check gate
+        run: |
+          echo "All required conformance levels passed."
+          echo "Achieved levels are in the per-level conformance job summaries."
+
+  # ─── Optional: notify on main merges ───────────────────────────────────────
+  notify:
+    name: Notify on conformance status (main only)
+    needs: [deploy-staging, conformance]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify (customize for your notification channel)
+        run: |
+          echo "Stoa conformance passed on main merge."
+          # Example Slack notification:
+          # curl -X POST ${{ secrets.SLACK_WEBHOOK_URL }} \
+          #   -H 'Content-Type: application/json' \
+          #   -d '{"text":"Stoa conformance: all levels passed on main (${{ github.sha }})"}'
