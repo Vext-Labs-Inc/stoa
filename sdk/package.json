@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "commander": "^12.0.0",
-    "jose": "^5.9.6",
+    "jose": "^6.3.1",
     "tar": "^7.4.3",
     "zod": "^3.23.8",
     "zstd-napi": "^0.1.2"
